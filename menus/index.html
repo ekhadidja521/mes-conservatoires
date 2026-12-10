@@ -66,6 +66,7 @@ function lire(){
  var arr=t.split(/[\n,;]+| et /i).map(norm).filter(function(x){return x&&x.length>1});
  var p={p:[],f:[],l:[],fr:[],d:[],e:[]},seen={};
  for(var i=0;i<arr.length;i++){var k=catOf(arr[i]);if(!seen[arr[i]]){p[k].push(arr[i]);seen[arr[i]]=1}}
+ p.br=p.f.filter(function(x){return /pain|flocon|avoine|muesli|biscotte/.test(x)});
  if(document.getElementById("base").checked===false){p.e=[]}
  return p;
 }
@@ -82,28 +83,34 @@ function generer(alea){
    var pd=ptitDej(j), dej=plat(j*2), din=plat(j*2+1);
    h+='<tr><td class="day">'+jours[j]+'</td><td>'+pd+'</td><td>'+dej+'</td><td>'+din+'</td></tr>';
  }
- h+='</table></div><p class="hint">Repère d\'assiette : moitié légumes, protéine = paume, féculent = poing, une cuillère d\'huile. Eau à volonté.</p>';
+ h+='</table></div>';
  document.getElementById("out").innerHTML=h;
  try{localStorage.setItem("menus_ing",document.getElementById("ing").value)}catch(e){}
 }
 function ptitDej(j){
- var d=pick(pools.d,j,""), fr=pick(pools.fr,j+1,""), f=pick(pools.f,j,""), p=pick(pools.p,j+2,""), l=pick(pools.l,j,""), e=pools.e.length?pools.e[j%pools.e.length]:"";
- var t=j%4, s="";
- if(t===0) s=(d?cap(d):"Yaourt")+(fr?" et "+fr:"")+(f?" avec "+f:"");
- else if(t===1) s=(p&&/œuf|oeuf/.test(p)?"Œufs brouillés":(d?cap(d):"Fromage blanc"))+(f?" et "+f:"")+(l?" et "+l:"");
- else if(t===2) s=(f?cap(f):"Pain")+(d?" et "+d:"")+(fr?" et "+fr:"");
- else s=(d?cap(d):"Yaourt")+(fr?" et "+fr:"")+(e?" et "+e:"");
- return s;
+ var D=pick(pools.d,j,""), Fr=pick(pools.fr,j,""), B=pick(pools.br,j,""), E=pick(pools.e,j,"");
+ var oeufs=pools.p.filter(function(x){return /œuf|oeuf/.test(x)});
+ var t=j%4;
+ if(t===1&&oeufs.length) return "Œufs brouillés"+(B?", "+B:"")+(Fr?" et "+Fr:"");
+ if(t===2&&B) return cap(B)+(D?" et "+D:"")+(Fr?", "+Fr:"");
+ if(t===3) return (D?cap(D):"Fromage blanc")+(Fr?" et "+Fr:"")+(E?", "+E:"");
+ return (D?cap(D):"Yaourt")+(Fr?" et "+Fr:"")+(B?", "+B:"");
 }
 function plat(n){
- var p=pick(pools.p,n,""), f=pick(pools.f,n+1,""), l=pick(pools.l,n,""), t=tech[(n+lastTech)%tech.length], s="";
- if(p&&f&&l) s=cap(p)+" "+t+", "+f+" et "+l;
- else if(p&&f) s=cap(p)+" "+t+" et "+f;
- else if(p&&l) s=cap(p)+" "+t+" et "+l;
- else if(f&&l) s=cap(f)+" "+t+" et "+l;
+ var P=pools.p, F=pools.f, L=pools.l;
+ var p=P.length?P[n%P.length]:"", f=F.length?F[(n+1)%F.length]:"", l=L.length?L[(n+2)%L.length]:"";
+ var t=tech[(n*3+2)%tech.length];
+ var plur=/lentille|pois chiche|haricot|falafel|pate|pâte|nouille/i.test(p);
+ var pp=p?(plur?p:p+" "+t):"";
+ if(/œuf|oeuf/.test(p)){pp=l?("Omelette aux "+l):"Œufs brouillés";l=""}
+ var s="";
+ if(pp&&f&&l) s=cap(pp)+", "+f+" et "+l;
+ else if(pp&&f) s=cap(pp)+" et "+f;
+ else if(pp&&l) s=cap(pp)+" et "+l;
+ else if(f&&l) s=cap(f)+" et "+l;
  else if(l) s="Poêlée de "+l;
  else if(f) s=cap(f)+" "+t;
- else s=cap(p)+" "+t;
+ else s=cap(pp);
  return s;
 }
 function copier(){
