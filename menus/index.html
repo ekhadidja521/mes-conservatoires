@@ -8,115 +8,109 @@
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:40px}
 header{background:linear-gradient(150deg,#7a2e12,#a4441d 60%,#c25a2a);color:#fff;padding:20px 18px 16px}
 header h1{margin:0;font-size:19px}header p{margin:5px 0 0;font-size:12.5px;opacity:.85}
-.wrap{padding:14px;max-width:900px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.wrap{padding:14px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 label{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
-textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:11px;font-size:15px;font-family:inherit;resize:vertical}
+textarea{width:100%;min-height:100px;border:1px solid var(--line);border-radius:12px;padding:11px;font-size:15px;font-family:inherit;resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);font-weight:500}
+input[type=number]{width:54px;border:1px solid var(--line);border-radius:8px;padding:6px;font-size:14px;font-family:inherit;text-align:center}
 button{border:0;border-radius:11px;padding:11px 15px;font-size:14px;font-weight:700;background:var(--brand);color:#fff;font-family:inherit}
 button.ghost{background:#fff;color:var(--brand);border:1px solid #eccab9}
-button.mini{padding:8px 12px;font-size:12.5px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}
-th{background:#fdeee6;color:#8a3b12;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
-td.day{font-weight:800;white-space:nowrap;background:#fdf6f2;width:92px}
-.tag{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:var(--green);border-radius:6px;padding:3px 7px;margin-bottom:5px;text-transform:uppercase}
-h2{font-size:16px;margin:0 0 10px}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:var(--green);border-radius:6px;padding:3px 7px;text-transform:uppercase;letter-spacing:.4px}
+h2{font-size:16.5px;margin:8px 0 6px}
+.q{font-size:13px;color:#8a3b12;background:#fdeee6;border-radius:9px;padding:9px 11px;margin:0 0 10px;line-height:1.5}
+ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.55}ol li{margin-bottom:5px}
 .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
-.scroll{overflow-x:auto}
 .empty{font-size:13.5px;color:var(--muted)}
-@media print{header,.card.noprint{display:none}body{background:#fff;padding:0}.scroll{overflow:visible}table{font-size:11px}}
+.note{font-size:12.5px;color:#a4441d;margin:8px 0 0}
+@media print{header,.noprint{display:none}body{background:#fff;padding:0}.card{border:0;padding:0;margin-bottom:14px;page-break-inside:avoid}}
 </style></head><body>
-<header><h1>Mes menus</h1><p>Vos ingrédients, le menu de la semaine en tableau</p></header>
+<header><h1>Mes menus</h1><p>Vos ingrédients, des plats tout de suite</p></header>
 <div class="wrap">
 <div class="card noprint">
 <label for="ing">Vos ingrédients (un par ligne, ou séparés par des virgules)</label>
-<textarea id="ing" placeholder="poulet, riz, courgettes, tomates, yaourt, pommes, pain complet, œufs…"></textarea>
+<textarea id="ing" placeholder="poulet, riz, courgettes, tomates, oignons, œufs, yaourt, pommes…"></textarea>
 <div class="row">
-<label class="chk"><input type="checkbox" id="base" checked> J'ai aussi le basique (huile, sel, poivre, épices)</label>
+<label class="chk">Pour <input type="number" id="pers" value="4" min="1" max="12"> personnes</label>
+<label class="chk"><input type="checkbox" id="base" checked> J'ai aussi le basique (huile, sel, épices)</label>
 </div>
 <div class="row">
-<button onclick="composer()">Composer le menu</button>
-<button class="ghost" onclick="autre()">Autre proposition</button>
+<button onclick="lancer(0)">Proposer des plats</button>
+<button class="ghost" onclick="lancer(1)">Autre proposition</button>
 <button class="ghost" onclick="window.print()">Imprimer</button>
 <button class="ghost" onclick="copier()">Copier</button>
 </div>
-<p class="hint">Halal par défaut : indiquez simplement vos viandes et poissons. Le menu n'utilise que ce que vous saisissez.</p>
+<p class="hint">Halal par défaut : le porc et ses dérivés sont écartés automatiquement, et les plats n'utilisent que ce que vous saisissez.</p>
 </div>
-<div class="card"><div id="out" class="empty">Saisissez vos ingrédients puis touchez « Composer le menu ».</div></div>
+<div id="out"><div class="card empty">Saisissez vos ingrédients, puis touchez « Proposer des plats ».</div></div>
 </div>
 <script>
-var jours=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
-var tech=["grillé","rôti au four","poêlé","en sauce tomate","au citron","en salade tiède","braisé","à l'ail"];
-var cat={
- p:["poulet","dinde","boeuf","bœuf","agneau","veau","viande","steak","merguez","kefta","poisson","saumon","thon","cabillaud","merlan","sardine","truite","crevette","œuf","oeuf","tofu","lentille","pois chiche","haricot rouge","falafel"],
- f:["riz","pate","pâte","spaghetti","semoule","couscous","quinoa","boulgour","pomme de terre","patate douce","pain","flocon","avoine","muesli","polenta","nouille"],
- l:["courgette","tomate","carotte","poivron","oignon","ail","épinard","epinard","haricot vert","aubergine","brocoli","chou","salade","concombre","betterave","navet","potiron","courge","champignon","petit pois","mais","maïs","poireau","fenouil"],
- fr:["pomme","banane","orange","poire","fraise","fruit","kiwi","raisin","citron","mangue","datte","pêche","peche","abricot","prune"],
- d:["yaourt","fromage blanc","fromage","lait","beurre","skyr"],
- e:["huile","olive","amande","noix","noisette","miel","cannelle","cumin","paprika","curry","herbe","persil","coriandre","menthe","basilic","sauce","conserve"]
-};
-function norm(s){return s.toLowerCase().replace(/^\s*\d+\s*/,"").trim()}
-function catOf(x){for(var k in cat){for(var i=0;i<cat[k].length;i++){if(x.indexOf(cat[k][i])>-1)return k}}return "e"}
-function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
-var pools,lastTech=0;
-function lire(){
- var t=document.getElementById("ing").value||"";
- var arr=t.split(/[\n,;]+| et /i).map(norm).filter(function(x){return x&&x.length>1});
- var p={p:[],f:[],l:[],fr:[],d:[],e:[]},seen={};
- for(var i=0;i<arr.length;i++){var k=catOf(arr[i]);if(!seen[arr[i]]){p[k].push(arr[i]);seen[arr[i]]=1}}
- p.br=p.f.filter(function(x){return /pain|flocon|avoine|muesli|biscotte/.test(x)});
- if(document.getElementById("base").checked===false){p.e=[]}
- return p;
-}
-function pick(a,i,def){return a.length?a[i%a.length]:def}
-function composer(){generer(0)}
-function autre(){generer(1)}
-function generer(alea){
- pools=lire();
- var has=pools.p.length+pools.f.length+pools.l.length+pools.fr.length+pools.d.length;
- if(!has){document.getElementById("out").innerHTML="<div class=\"empty\">Ajoutez au moins quelques ingrédients (par exemple un féculent, un légume et une protéine).</div>";return}
- if(alea){lastTech=Math.floor(Math.random()*8)}
- var h='<h2>Menu de la semaine</h2><div class="scroll"><table><tr><th>Jour</th><th>Petit-déjeuner</th><th>Déjeuner</th><th>Dîner</th></tr>';
- for(var j=0;j<7;j++){
-   var pd=ptitDej(j), dej=plat(j*2), din=plat(j*2+1);
-   h+='<tr><td class="day">'+jours[j]+'</td><td>'+pd+'</td><td>'+dej+'</td><td>'+din+'</td></tr>';
+var CAT={
+p:["poulet","dinde","boeuf","b\u0153uf","agneau","veau","steak","merguez","kefta","poisson","saumon","thon","cabillaud","merlan","sardine","truite","crevette","\u0153uf","oeuf","tofu","lentille","pois chiche","haricot rouge","falafel"],
+f:["riz","pate","p\u00e2te","spaghetti","semoule","couscous","quinoa","boulgour","pomme de terre","patate douce","pain","polenta","nouille","flocon","avoine","muesli"],
+l:["courgette","tomate","carotte","poivron","oignon","ail","\u00e9pinard","epinard","haricot vert","aubergine","brocoli","chou","salade","concombre","betterave","navet","potiron","courge","champignon","petit pois","mais","ma\u00efs","poireau","fenouil"],
+fr:["pomme","banane","orange","poire","fraise","kiwi","raisin","citron","mangue","datte","p\u00eache","abricot","prune"],
+d:["yaourt","fromage blanc","fromage","lait","beurre","skyr"],
+a:["huile","olive","amande","noix","noisette","miel","cannelle","cumin","paprika","curry","persil","coriandre","menthe","basilic","sauce","conserve","\u00e9pice"]};
+var BAD=["porc","lardon","jambon","saucisson","chorizo","p\u00e2t\u00e9","pat\u00e9","boudin","bacon","rillettes"];
+function plur(s){return s.replace(/([a-z\u00e0-\u00ff])s(?=\s|$)/g,"$1");}
+function norm(s){return String(s).toLowerCase().replace(/^[\s\d.,]*(\d+\s*(g|kg|cl|ml|l|grs?))?\s*/,"").replace(/\s+/g," ").trim();}
+function catOf(x){var xr=plur(x);for(var k in CAT){for(var i=0;i<CAT[k].length;i++){var w=CAT[k][i];if(x.indexOf(w)>-1||xr.indexOf(w)>-1||x.indexOf(plur(w))>-1||xr.indexOf(plur(w))>-1)return k;}}return "a";}
+function parseList(txt){var out={p:[],f:[],l:[],fr:[],d:[],a:[],bad:[]},seen={};
+txt.split(/[\n,;.]+| et /i).map(norm).filter(function(x){return x.length>1}).forEach(function(x){
+ if(BAD.some(function(b){return x.indexOf(b)>-1})){if(!seen[x]){out.bad.push(x);seen[x]=1;}return;}
+ var k=catOf(x); if(!seen[x]){out[k].push(x);seen[x]=1;}});return out;}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+function pick(a,i){return a.length?a[((i%a.length)+a.length)%a.length]:"";}
+function qte(kind,item,n){if(/pain/.test(item))return (n*2)+" tranches";if(/pomme de terre|patate/.test(item))return (n*250)+" g";if(kind==="p")return (n*150)+" g";if(kind==="f")return (n*80)+" g";if(kind==="l")return (n*200)+" g";return "";}
+function isEgg(x){return /\u0153uf|oeuf/i.test(x);}
+function isBean(x){return /lentille|pois chiche|haricot rouge|falafel/i.test(x);}
+function roastable(x){return /poulet|dinde|agneau|veau|poisson|saumon|cabillaud|merlan|truite|sardine|crevette|tofu/i.test(x);}
+function fecSide(F){for(var i=0;i<F.length;i++){if(!/pain|flocon|muesli|avoine/.test(F[i]))return F[i];}return F[0]||"";}
+function compo(P,n,off){off=off||0;var D=[];
+ var eggs=P.p.filter(isEgg), meat=P.p.filter(function(x){return !isEgg(x)});
+ var f0=fecSide(P.f), f1=P.f.length>1?P.f[(1+off)%P.f.length]:f0;
+ var v0=pick(P.l,0+off), v1=pick(P.l,1+off), v2=pick(P.l,2+off), v3=pick(P.l,3+off);
+ var m0=pick(meat,0+off), m1=pick(meat,1+off);
+ if(v0&&m0&&!isBean(m0)){D.push({t:cap(m0)+" aux "+v0,q:[m0+" : "+qte("p",m0,n),v0+" : "+qte("l",v0,n),f0?f0+" : "+qte("f",f0,n):"1 c. \u00e0 s. d'huile"].filter(Boolean),s:["Coupez "+m0+" en morceaux, salez et \u00e9picez.","Saisissez 6 \u00e0 8 minutes \u00e0 feu vif dans un filet d'huile.","Ajoutez "+v0+", poursuivez 8 minutes"+(f0?", servez avec "+f0:"")+"."]});}
+ else if(v0&&m0&&isBean(m0)){D.push({t:"Mijot\u00e9 de "+m0+" aux "+v0,q:[m0+" : "+qte("p",m0,n),v0+" : "+qte("l",v0,n),"1 oignon, 1 c. \u00e0 s. d'huile, cumin"],s:["Faites revenir l'oignon \u00e9minc\u00e9 dans l'huile.","Ajoutez "+m0+" et "+v0+", couvrez d'eau.","Laissez mijoter 25 minutes \u00e0 feu doux, salez et \u00e9picez."]});}
+ else if(v0&&eggs.length){D.push({t:"Omelette aux "+v0,q:["6 \u00e0 8 \u0153ufs",v0+" : "+qte("l",v0,n)].filter(Boolean),s:["Battez les \u0153ufs avec sel et poivre.","Faites revenir "+v0+" 5 minutes dans un filet d'huile.","Versez les \u0153ufs, laissez prendre \u00e0 feu doux."]});}
+ else if(v0&&f0){D.push({t:"Po\u00eal\u00e9e de "+v0+" et "+f0,q:[v0+" : "+qte("l",v0,n),f0+" : "+qte("f",f0,n),"1 oignon, 1 c. \u00e0 s. d'huile"],s:["Faites cuire "+f0+".","Po\u00ealez "+v0+" 10 minutes avec un oignon.","M\u00e9langez, salez et poivrez."]});}
+ if(v1&&(m1||m0)){var mp=m1||m0; if(roastable(mp)&&!isBean(mp)){D.push({t:cap(mp)+" au four et "+v1,q:[mp+" : "+qte("p",mp,n),v1+" : "+qte("l",v1,n),"1 oignon, 1 c. \u00e0 s. d'huile, \u00e9pices"],s:["Pr\u00e9chauffez le four \u00e0 200 \u00b0C.","Disposez "+mp+" et "+v1+" dans un plat, arrosez d'huile, salez et \u00e9picez.","Enfournez 30 \u00e0 35 minutes en arrosant \u00e0 mi-cuisson."]});}
+ else if(!isBean(mp)&&v1&&!/tomate/i.test(v1)&&!/tomate/i.test(mp)){D.push({t:cap(mp)+" en sauce tomate et "+v1,q:[mp+" : "+qte("p",mp,n),v1+" : "+qte("l",v1,n),"2 tomates ou 1 bo\u00eete, 1 oignon"],s:["Faites revenir l'oignon, ajoutez "+mp+".","Ajoutez la tomate et "+v1+", mouillez d'un verre d'eau.","Laissez mijoter 20 minutes \u00e0 couvert."]});}}
+ else if(v1&&!f1){D.push({t:"L\u00e9gumes r\u00f4tis au four",q:[v1+" : "+qte("l",v1,n),(v2?v2+" : "+qte("l",v2,n):""),"Ail, herbes, 1 c. \u00e0 s. d'huile"].filter(Boolean),s:["Pr\u00e9chauffez le four \u00e0 200 \u00b0C.","Coupez "+v1+(v2?" et "+v2:"")+" en morceaux, m\u00e9langez avec l'huile et les herbes.","Enfournez 30 minutes en remuant \u00e0 mi-cuisson."]});}else if(v1&&f1){D.push({t:cap(v1)+" au four et "+f1,q:[v1+" : "+qte("l",v1,n),f1+" : "+qte("f",f1,n),"Ail, herbes, 1 c. \u00e0 s. d'huile"],s:["Pr\u00e9chauffez le four \u00e0 200 \u00b0C.","Coupez "+v1+", m\u00e9langez avec l'huile, l'ail et les herbes.","Enfournez 25 \u00e0 30 minutes, avec "+f1+" cuit \u00e0 part."]});}
+ if(v2&&f0&&v2!==v0&&v2!==v1){D.push({t:"Salade ti\u00e8de de "+f0+" et "+v2,q:[f0+" : "+qte("f",f0,n),v2+" : "+qte("l",v2,n),m0?m0+" : "+qte("p",m0,n):"","Jus de citron, huile d'olive, herbes"].filter(Boolean),s:["Faites cuire "+f0+" et laissez ti\u00e9dir.","Coupez "+v2+" en d\u00e9s"+(m0?", et saisissez "+m0+" 5 minutes":"")+".","M\u00e9langez avec le jus de citron, l'huile et les herbes."]});}
+ if(v3&&/courge|potiron|carotte|poireau|navet|fenouil|brocoli|chou|champignon|petit pois|courgette/i.test(v3)){D.push({t:"Velout\u00e9 de "+v3,q:[v3+" : "+(n*250)+" g","1 oignon, 1 pomme de terre","Bouillon, 1 c. \u00e0 s. d'huile"],s:["Faites revenir l'oignon \u00e9minc\u00e9 dans l'huile.","Ajoutez "+v3+" et la pomme de terre, couvrez de bouillon.","Laissez cuire 20 minutes, mixez, rectifiez l'assaisonnement."]});}
+ if(v3&&!/courge|potiron|carotte|poireau|navet|fenouil|brocoli|chou|champignon|petit pois|courgette/i.test(v3)){D.push({t:"Salade de "+v3+((v2&&v2!==v3)?" et "+v2:""),q:[v3+" : "+qte("l",v3,n),(v2?v2+" : "+qte("l",v2,n):""),"Huile d'olive, citron, herbes"].filter(Boolean),s:["Coupez "+v3+(v2?" et "+v2:"")+" en fines lamelles.","Assaisonnez avec l'huile, le citron et les herbes.","Laissez reposer 10 minutes avant de servir."]});}
+ var out=[],seen={};for(var i=0;i<D.length;i++){if(!seen[D[i].t]){seen[D[i].t]=1;out.push(D[i]);}}return out.slice(0,3);}
+var off=0;
+function lancer(a){off=a?off+3:0;render();}
+function render(){
+ var txt=(document.getElementById("ing").value||"");
+ var n=Math.max(1,parseInt(document.getElementById("pers").value,10)||4);
+ var out=document.getElementById("out");
+ if(!txt.trim()){out.innerHTML='<div class="card empty">Saisissez au moins quelques ingrédients.</div>';return;}
+ var P=parseList(txt);
+ if(document.getElementById("base").checked===false){P.a=[];}
+ var D=compo(P,n,off);
+ var h="";
+ if(P.bad.length){h+='<p class="note">Écarté car non halal : '+P.bad.join(", ")+'.</p>';}
+ if(!D.length){h+='<div class="card empty">Je n\'ai pas assez d\'ingrédients pour composer un plat. Ajoutez un légume, un féculent ou une protéine.</div>';}
+ for(var i=0;i<D.length;i++){
+  var d=D[i];
+  h+='<div class="card dish"><span class="tag">Plat '+(i+1)+'</span><h2>'+d.t+'</h2>';
+  h+='<p class="q"><b>Pour '+n+' personnes :</b> '+d.q.join(" · ")+'</p><ol>';
+  for(var j=0;j<d.s.length;j++){h+='<li>'+d.s[j]+'</li>';}
+  h+='</ol></div>';
  }
- h+='</table></div>';
- document.getElementById("out").innerHTML=h;
- try{localStorage.setItem("menus_ing",document.getElementById("ing").value)}catch(e){}
-}
-function ptitDej(j){
- var D=pick(pools.d,j,""), Fr=pick(pools.fr,j,""), B=pick(pools.br,j,""), E=pick(pools.e,j,"");
- var oeufs=pools.p.filter(function(x){return /œuf|oeuf/.test(x)});
- var t=j%4;
- if(t===1&&oeufs.length) return "Œufs brouillés"+(B?", "+B:"")+(Fr?" et "+Fr:"");
- if(t===2&&B) return cap(B)+(D?" et "+D:"")+(Fr?", "+Fr:"");
- if(t===3) return (D?cap(D):"Fromage blanc")+(Fr?" et "+Fr:"")+(E?", "+E:"");
- return (D?cap(D):"Yaourt")+(Fr?" et "+Fr:"")+(B?", "+B:"");
-}
-function plat(n){
- var P=pools.p, F=pools.f, L=pools.l;
- var p=P.length?P[n%P.length]:"", f=F.length?F[(n+1)%F.length]:"", l=L.length?L[(n+2)%L.length]:"";
- var t=tech[(n*3+2)%tech.length];
- var plur=/lentille|pois chiche|haricot|falafel|pate|pâte|nouille/i.test(p);
- var pp=p?(plur?p:p+" "+t):"";
- if(/œuf|oeuf/.test(p)){pp=l?("Omelette aux "+l):"Œufs brouillés";l=""}
- var s="";
- if(pp&&f&&l) s=cap(pp)+", "+f+" et "+l;
- else if(pp&&f) s=cap(pp)+" et "+f;
- else if(pp&&l) s=cap(pp)+" et "+l;
- else if(f&&l) s=cap(f)+" et "+l;
- else if(l) s="Poêlée de "+l;
- else if(f) s=cap(f)+" "+t;
- else s=cap(pp);
- return s;
+ out.innerHTML=h;
+ try{localStorage.setItem("menus_ing",txt);localStorage.setItem("menus_pers",n);}catch(e){}
 }
 function copier(){
  var t=document.getElementById("out").innerText;
- if(navigator.clipboard){navigator.clipboard.writeText(t);alert("Menu copié.")}
- else{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();alert("Menu copié.")}
+ if(navigator.clipboard){navigator.clipboard.writeText(t);alert("Copié.");}
+ else{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();alert("Copié.");}
 }
-(function(){try{var v=localStorage.getItem("menus_ing");if(v)document.getElementById("ing").value=v}catch(e){}})();
+(function(){try{var v=localStorage.getItem("menus_ing");if(v){document.getElementById("ing").value=v;}var p=localStorage.getItem("menus_pers");if(p){document.getElementById("pers").value=p;}}catch(e){}})();
 </script></body></html>
